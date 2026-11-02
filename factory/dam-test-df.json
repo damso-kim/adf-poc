@@ -1,0 +1,15 @@
+{
+	"name": "dam-test-df",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true
+		}
+	},
+	"location": "eastasia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "f8919842-2627-45ec-bc41-46fabc505bd9",
+		"tenantId": "20dba212-5442-4fc6-82cb-accf2ed36903"
+	}
+}

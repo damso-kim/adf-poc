@@ -1,0 +1,43 @@
+{
+	"name": "SourceDataset_ckh",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "SHIR_SQL_TEST_220",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": [
+			{
+				"name": "order_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "customer_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "product_name",
+				"type": "nvarchar"
+			},
+			{
+				"name": "amount",
+				"type": "decimal",
+				"precision": 12,
+				"scale": 2
+			},
+			{
+				"name": "modified_at",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "ADF_TEST_ORDER"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

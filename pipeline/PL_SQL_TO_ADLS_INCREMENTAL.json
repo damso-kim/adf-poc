@@ -1,0 +1,202 @@
+{
+	"name": "PL_SQL_TO_ADLS_INCREMENTAL",
+	"properties": {
+		"activities": [
+			{
+				"name": "LK_GET_WATERMARK",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n  'SELECT last_watermark FROM dbo.ADF_WATERMARK WHERE schema_name = ''',\n  pipeline().parameters.p_schema_name,\n  ''' AND table_name = ''',\n  pipeline().parameters.p_table_name,\n  ''''\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "SQLServer220",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "LK_GET_CURRENT_WATERMARK",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "LK_GET_WATERMARK",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n  'SELECT MAX(modified_at) AS current_watermark FROM [',\n  pipeline().parameters.p_schema_name,\n  '].[',\n  pipeline().parameters.p_table_name,\n  ']'\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "SQLServer220",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "COPY_SQL_TO_ADLS",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "LK_GET_CURRENT_WATERMARK",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": {
+							"value": "@concat(\n  'SELECT * FROM [',\n  pipeline().parameters.p_schema_name,\n  '].[',\n  pipeline().parameters.p_table_name,\n  '] WHERE modified_at > ''',\n  formatDateTime(activity('LK_GET_WATERMARK').output.firstRow.last_watermark, 'yyyy-MM-dd HH:mm:ss.fffffff'),\n  ''' AND modified_at <= ''',\n  formatDateTime(activity('LK_GET_CURRENT_WATERMARK').output.firstRow.current_watermark, 'yyyy-MM-dd HH:mm:ss.fffffff'),\n  ''''\n)",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "SQLServer220",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_PARQUET",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_directory": {
+								"value": "@concat('erp/', pipeline().parameters.p_table_name, '/', formatDateTime(utcNow(), 'yyyy/MM/dd'))",
+								"type": "Expression"
+							},
+							"p_file_name": "@concat(pipeline().RunId, '.parquet')"
+						}
+					}
+				]
+			},
+			{
+				"name": "SP_UPDATE_WATERMARK",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "COPY_SQL_TO_ADLS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_adf_update_watermark]",
+					"storedProcedureParameters": {
+						"schema_name": {
+							"value": {
+								"value": "@pipeline().parameters.p_schema_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"table_name": {
+							"value": {
+								"value": "@pipeline().parameters.p_table_name",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"new_watermark": {
+							"value": {
+								"value": "@activity('LK_GET_CURRENT_WATERMARK').output.firstRow.current_watermark",
+								"type": "Expression"
+							},
+							"type": "Datetime"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "SHIR_SQL_TEST_220",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"concurrency": 1,
+		"parameters": {
+			"p_schema_name": {
+				"type": "string",
+				"defaultValue": "dbo"
+			},
+			"p_table_name": {
+				"type": "string",
+				"defaultValue": "ADF_TEST_CUSTOMER"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-10-28T05:22:34Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

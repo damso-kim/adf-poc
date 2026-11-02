@@ -1,0 +1,13 @@
+{
+	"name": "SQLServer220",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "SHIR_SQL_TEST_220",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

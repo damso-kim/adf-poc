@@ -1,0 +1,6 @@
+{
+	"name": "SHIR-SQL-TEST",
+	"properties": {
+		"type": "SelfHosted"
+	}
+}

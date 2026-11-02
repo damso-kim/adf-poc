@@ -1,0 +1,90 @@
+{
+	"name": "SqlServerTable1",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "SHIR_SQL_TEST_220",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": [
+			{
+				"name": "LOGGED_TIME",
+				"type": "datetime",
+				"precision": 23,
+				"scale": 3
+			},
+			{
+				"name": "MACHINE",
+				"type": "nvarchar"
+			},
+			{
+				"name": "USER_NAME",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ORIGINAL_TIME",
+				"type": "datetime",
+				"precision": 23,
+				"scale": 3
+			},
+			{
+				"name": "ORIGINAL_IP",
+				"type": "nvarchar"
+			},
+			{
+				"name": "LOG_CATEGORY",
+				"type": "varchar"
+			},
+			{
+				"name": "LOG_ACTION",
+				"type": "varchar"
+			},
+			{
+				"name": "SUCCESS",
+				"type": "char"
+			},
+			{
+				"name": "SESSION_ID",
+				"type": "char"
+			},
+			{
+				"name": "ID1",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ID2",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG1",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG2",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG3",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG4",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG5",
+				"type": "nvarchar"
+			},
+			{
+				"name": "ARG6",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "ACTIONLOG"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

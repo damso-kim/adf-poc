@@ -1,0 +1,24 @@
+{
+	"name": "pl_full_table",
+	"properties": {
+		"activities": [
+			{
+				"name": "WT_Test",
+				"type": "Wait",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"waitTimeInSeconds": 10
+				}
+			}
+		],
+		"parameters": {
+			"table_id": {
+				"type": "Int"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-11-02T06:31:19Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
