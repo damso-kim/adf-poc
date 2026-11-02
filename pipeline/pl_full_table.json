@@ -3,12 +3,29 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "WT_Test",
-				"type": "Wait",
+				"name": "LK_Data",
+				"type": "Lookup",
 				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
 				"userProperties": [],
 				"typeProperties": {
-					"waitTimeInSeconds": 10
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "@concat(\r\n  'SELECT * FROM adf_test.',\r\n  if(\r\n    equals(pipeline().parameters.table_id, 1),\r\n    'Customer',\r\n    if(\r\n      equals(pipeline().parameters.table_id, 2),\r\n      'Product',\r\n      'Orders'\r\n    )\r\n  )\r\n)",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "SQLServer220",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
 				}
 			}
 		],
