@@ -1,0 +1,77 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory 이름",
+			"defaultValue": "dam-test-df"
+		},
+		"SHIR_SQL_TEST_220_password": {
+			"type": "secureString",
+			"metadata": "'SHIR_SQL_TEST_220'의 'password'에 대한 보안 문자열"
+		},
+		"DAM_LS_ADLS_Gen2_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://damadfstoragetest01.dfs.core.windows.net/"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "192.168.10.220"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "sf120_action_mssql"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "sf120_act"
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "스토리지 계정 연결 된 ARM 서식 파일을 포함 하는 URI입니다."
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "연결된 ARM 템플릿을 포함하는 스토리지 계정에 대한 SAS 토큰"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "dam-test-df_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"SHIR_SQL_TEST_220_password": {
+						"value": "[parameters('SHIR_SQL_TEST_220_password')]"
+					},
+					"DAM_LS_ADLS_Gen2_properties_typeProperties_url": {
+						"value": "[parameters('DAM_LS_ADLS_Gen2_properties_typeProperties_url')]"
+					},
+					"SHIR_SQL_TEST_220_properties_typeProperties_server": {
+						"value": "[parameters('SHIR_SQL_TEST_220_properties_typeProperties_server')]"
+					},
+					"SHIR_SQL_TEST_220_properties_typeProperties_database": {
+						"value": "[parameters('SHIR_SQL_TEST_220_properties_typeProperties_database')]"
+					},
+					"SHIR_SQL_TEST_220_properties_typeProperties_userName": {
+						"value": "[parameters('SHIR_SQL_TEST_220_properties_typeProperties_userName')]"
+					}
+				}
+			},
+			"dependsOn": []
+		}
+	]
+}

@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "dam-test-df"
+		},
+		"SHIR_SQL_TEST_220_password": {
+			"value": ""
+		},
+		"DAM_LS_ADLS_Gen2_properties_typeProperties_url": {
+			"value": "https://damadfstoragetest01.dfs.core.windows.net/"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_server": {
+			"value": "192.168.10.220"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_database": {
+			"value": "sf120_action_mssql"
+		},
+		"SHIR_SQL_TEST_220_properties_typeProperties_userName": {
+			"value": "sf120_act"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
