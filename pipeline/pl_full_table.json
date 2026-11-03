@@ -51,7 +51,7 @@
 						"referenceName": "DS_ADLS_PARQUET",
 						"type": "DatasetReference",
 						"parameters": {
-							"p_directory": "ㄱ",
+							"p_directory": "ㄱㅁ",
 							"p_file_name": {
 								"value": "@concat(\n  pipeline().parameters.table_name,\n  '_',\n  convertFromUtc(utcNow(), 'Korea Standard Time', 'yyyyMMdd_HHmmss'),\n  '_',\n  guid(),\n  '.parquet'\n)",
 								"type": "Expression"
