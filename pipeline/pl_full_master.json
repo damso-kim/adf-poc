@@ -66,6 +66,11 @@
 									"table_id": {
 										"value": "@int(item().table_id)",
 										"type": "Expression"
+									},
+									"schema_name": "@item().schema_name",
+									"table_name": {
+										"value": "@item().table_name",
+										"type": "Expression"
 									}
 								}
 							}

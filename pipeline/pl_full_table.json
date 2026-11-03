@@ -17,7 +17,7 @@
 				"typeProperties": {
 					"source": {
 						"type": "SqlServerSource",
-						"sqlReaderQuery": "@concat(\r\n  'SELECT * FROM adf_test.',\r\n  if(\r\n    equals(pipeline().parameters.table_id, 1),\r\n    'Customer',\r\n    if(\r\n      equals(pipeline().parameters.table_id, 2),\r\n      'Product',\r\n      'Orders'\r\n    )\r\n  )\r\n)",
+						"sqlReaderQuery": "@concat(\r\n  'SELECT * FROM [',\r\n  replace(pipeline().parameters.schema_name, ']', ']]'),\r\n  '].[',\r\n  replace(pipeline().parameters.table_name, ']', ']]'),\r\n  ']'\r\n)",
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -32,6 +32,12 @@
 		"parameters": {
 			"table_id": {
 				"type": "Int"
+			},
+			"schema_name": {
+				"type": "string"
+			},
+			"table_name": {
+				"type": "string"
 			}
 		},
 		"annotations": [],
