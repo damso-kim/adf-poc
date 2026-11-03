@@ -193,6 +193,23 @@
 								"referenceName": "SHIR_SQL_TEST_220",
 								"type": "LinkedServiceReference"
 							}
+						},
+						{
+							"name": "FAIL_COPY",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "COPY_SQL_TO_ADLS",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "SQL Server to ADLS Copy failed.",
+								"errorCode": "COPY_FAILED"
+							}
 						}
 					]
 				}
