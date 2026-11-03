@@ -3,8 +3,8 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "LK_Data",
-				"type": "Lookup",
+				"name": "CP_ToParquet",
+				"type": "Copy",
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
@@ -17,16 +17,48 @@
 				"typeProperties": {
 					"source": {
 						"type": "SqlServerSource",
-						"sqlReaderQuery": "@concat(\r\n  'SELECT * FROM [',\r\n  replace(pipeline().parameters.schema_name, ']', ']]'),\r\n  '].[',\r\n  replace(pipeline().parameters.table_name, ']', ']]'),\r\n  ']'\r\n)",
+						"sqlReaderQuery": "@concat(\n  'SELECT * FROM [',\n  replace(pipeline().parameters.schema_name, ']', ']]'),\n  '].[',\n  replace(pipeline().parameters.table_name, ']', ']]'),\n  ']'\n)",
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
-					"dataset": {
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
 						"referenceName": "SQLServer220",
 						"type": "DatasetReference"
-					},
-					"firstRowOnly": false
-				}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_PARQUET",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_directory": "ㄱ",
+							"p_file_name": {
+								"value": "@concat(\n  pipeline().parameters.table_name,\n  '_',\n  convertFromUtc(utcNow(), 'Korea Standard Time', 'yyyyMMdd_HHmmss'),\n  '_',\n  guid(),\n  '.parquet'\n)",
+								"type": "Expression"
+							}
+						}
+					}
+				]
 			}
 		],
 		"parameters": {
